@@ -1,4 +1,9 @@
 
+run the docker
+
+sign in postman
+
+------------------------------------------
 docker rm -f devops-api 2>NUL
 REM Remove
 
