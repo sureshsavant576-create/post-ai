@@ -1,0 +1,170 @@
+
+docker rm -f devops-api 2>NUL
+REM Remove
+
+docker rmi -f devops-postman-api:1.0 2>NUL
+REM Remove
+
+STEP 4: BUILD DOCKER IMAGE
+
+docker build -t devops-postman-api:1.0 .
+REM Image
+
+docker images
+REM Verify
+
+STEP 5: RUN DOCKER CONTAINER
+
+docker rm -f devops-api
+REM Cleanup
+
+docker run -d --name devops-api -p 4000:3000 devops-postman-api:1.0
+REM Run
+
+docker ps
+REM Verify
+
+Open in browser:
+http://localhost:4000/posts
+
+REM Check API
+
+STEP 6: POSTMAN REQUESTS
+
+Open Postman Desktop.
+Create a new HTTP request for each operation.
+For every request, open Scripts -> Post-response, paste the script, and click Send.
+
+REQUEST 1: POST - CREATE
+
+Method: POST
+URL: http://localhost:4000/posts
+
+Body -> raw -> JSON:
+{
+    "title": "DevOps Lab Exam",
+    "body": "Testing POST via Docker",
+    "userId": 1
+}
+
+Scripts -> Post-response:
+pm.test("Status 201", () => pm.response.to.have.status(201));
+
+pm.test("Check Title", () =>
+    pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+
+Expected: 201 Created | 2 PASS
+REM Create
+--------------------------------------------
+REQUEST 2: GET - ALL POSTS
+
+Method: GET
+URL: http://localhost:4000/posts
+
+Body: None
+
+Scripts -> Post-response:
+pm.test("Status 200", () => pm.response.to.have.status(200));
+
+Expected: 200 OK | 1 PASS
+REM Retrieve
+-----------------------------------------------------
+REQUEST 3: GET - SINGLE POST
+
+Method: GET
+URL: http://localhost:4000/posts/2
+
+Body: None
+
+Scripts -> Post-response:
+pm.test("Status 200", () => pm.response.to.have.status(200));
+
+pm.test("Check Title", () =>
+    pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+
+Expected: 200 OK | 2 PASS
+REM Read
+------------------------------------------------------
+REQUEST 4: PUT - UPDATE
+
+Method: PUT
+URL: http://localhost:4000/posts/2
+
+Body -> raw -> JSON:
+{
+    "title": "Updated Local Post",
+    "body": "Updated via PUT",
+    "userId": 1
+}
+
+Scripts -> Post-response:
+pm.test("Status 200", () => pm.response.to.have.status(200));
+
+pm.test("Check Update", () =>
+    pm.expect(pm.response.json().title).to.eql("Updated Local Post"));
+
+Expected: 200 OK | 2 PASS
+REM Update
+
+----------------------------------------------------------
+REQUEST 5: DELETE - REMOVE
+
+Method: DELETE
+URL: http://localhost:4000/posts/2
+
+Body: None
+
+Scripts -> Post-response:
+pm.test("Status 200", () => pm.response.to.have.status(200));
+
+Expected: 200 OK | 1 PASS
+REM Delete
+
+----------------------------------------------------------------
+REQUEST 6: GET - AFTER DELETE
+
+Method: GET
+URL: http://localhost:4000/posts/2
+
+Body: None
+
+Scripts -> Post-response:
+pm.test("Status 404", () => pm.response.to.have.status(404));
+
+Expected: 404 Not Found | 1 PASS
+REM Validate
+
+-------------------------------------------------------------------------
+STEP 7: FAILURE DEMONSTRATION
+
+In the PUT request, temporarily change the expected title in the test script to:
+"Wrong Title"
+
+REM Failure
+
+Click Send. The title test should FAIL because the actual title is "Updated Local Post".
+
+Restore the expected title:
+"Updated Local Post"
+
+REM Restore
+---------------------------- not b
+STEP 8: CLEANUP
+
+docker rm -f devops-api
+REM Cleanup
+
+FINAL RESULTS
+
+POST             201 Created       2/2 PASS
+GET ALL          200 OK            1/1 PASS
+GET BY ID        200 OK            2/2 PASS
+PUT              200 OK            2/2 PASS
+DELETE           200 OK            1/1 PASS
+GET AFTER DELETE 404 Not Found     1/1 PASS
+
+TOTAL: 6 REQUESTS, 9 TESTS
+
+NOTE:
+The fresh db.json starts with ID 1, so the first POST normally creates ID 2.
+If POST returns a different ID, use that ID in requests 3, 4, 5, and 6.
