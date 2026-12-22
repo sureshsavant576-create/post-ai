@@ -1,0 +1,11 @@
+
+{
+  "posts": [
+    {
+      "id": 1,
+      "title": "Welcome to DevOps Lab",
+      "body": "Seed record created when the container starts",
+      "userId": 1
+    }
+  ]
+}
